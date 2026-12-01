@@ -106,7 +106,7 @@ This installs the portable app and puts `Downloader` on your PATH — launch it 
 > - The short form `winget install downloader --source winget` also works, via the package's moniker.
 > - Seeing `SSL Error: ... failed to check revocation status` or `SSL invalid CA` for the `msstore` source? That's your network or machine (a corporate TLS proxy, VPN, or a blocked certificate-revocation check), not the package — `--source winget` avoids it entirely.
 
-**Windows (script)** — downloads the latest release, adds a Start-menu shortcut, and puts `Downloader` on your PATH. Run in PowerShell:
+**Windows (script)** — downloads the latest release, adds Start-menu and Desktop shortcuts, and puts `Downloader` on your PATH. Run in PowerShell:
 ```powershell
 iex (irm https://raw.githubusercontent.com/bezzad/Downloader.Desktop/main/scripts/install.ps1)
 ```
