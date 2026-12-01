@@ -1,10 +1,10 @@
 # Downloader Desktop — Windows installer.
 # Downloads the latest self-contained release, installs it to %LOCALAPPDATA%\Programs\Downloader,
-# adds a Start-menu shortcut, and puts the app folder on your user PATH.
+# adds Start-menu and Desktop shortcuts, and puts the app folder on your user PATH.
 #
 #   iex (irm https://raw.githubusercontent.com/bezzad/Downloader.Desktop/main/scripts/install.ps1)
 #
-# Uninstall: delete %LOCALAPPDATA%\Programs\Downloader, the Start-menu shortcut, and the PATH entry.
+# Uninstall: delete %LOCALAPPDATA%\Programs\Downloader, the Start-menu and Desktop shortcuts, and the PATH entry.
 $ErrorActionPreference = "Stop"
 
 $Repo   = "bezzad/Downloader.Desktop"
@@ -51,13 +51,20 @@ if (-not (Test-Path $Exe)) {
     $Exe = $found.FullName
 }
 
-Write-Host ">> Creating a Start-menu shortcut ..."
+# GetFolderPath("Desktop") follows OneDrive-redirected desktops; $HOME\Desktop would miss them.
+$DesktopLnk = Join-Path ([Environment]::GetFolderPath("Desktop")) "Downloader.lnk"
+
+Write-Host ">> Creating Start-menu and Desktop shortcuts ..."
 $shell = New-Object -ComObject WScript.Shell
-$shortcut = $shell.CreateShortcut($Lnk)
-$shortcut.TargetPath = $Exe
-$shortcut.WorkingDirectory = Split-Path $Exe
-$shortcut.Description = "Fast multi-connection download manager"
-$shortcut.Save()
+foreach ($path in @($Lnk, $DesktopLnk)) {
+    New-Item -ItemType Directory -Path (Split-Path $path) -Force | Out-Null
+    $shortcut = $shell.CreateShortcut($path)
+    $shortcut.TargetPath = $Exe
+    $shortcut.WorkingDirectory = Split-Path $Exe
+    $shortcut.IconLocation = "$Exe,0"
+    $shortcut.Description = "Fast multi-connection download manager"
+    $shortcut.Save()
+}
 
 # Put the app folder on the user PATH so `Downloader` works from a terminal.
 $exeDir = Split-Path $Exe
@@ -68,4 +75,4 @@ if (($userPath -split ";") -notcontains $exeDir) {
 }
 
 Write-Host ""
-Write-Host ">> Installed. Launch Downloader from the Start menu, or run: Downloader"
+Write-Host ">> Installed. Launch Downloader from the Desktop or Start menu, or run: Downloader"

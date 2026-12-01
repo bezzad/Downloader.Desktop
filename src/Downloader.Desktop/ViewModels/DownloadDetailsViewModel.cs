@@ -19,6 +19,7 @@ namespace Downloader.Desktop.ViewModels;
 public class DownloadDetailsViewModel : ViewModelBase
 {
     private DownloadService _download;
+    private readonly object _attachGate = new();
     private readonly Dictionary<string, ChunkProgressViewModel> _parts = new();
     private DateTime _lastReconcileUtc;
 
@@ -119,28 +120,40 @@ public class DownloadDetailsViewModel : ViewModelBase
     /// Subscribes to a (possibly late-arriving) engine handle and seeds its existing connections.
     /// Safe to call repeatedly — it ignores a null handle and re-attaches if the handle changed
     /// (e.g. the dialog was opened before Start finished spinning up the <see cref="DownloadService"/>).
+    ///
+    /// <para>Callable from any thread. The manager publishes the handle on a worker right before the
+    /// engine starts, so the subscription happens right there, not in a posted job: a fast download used
+    /// to raise every chunk event (and then clear its chunks) before that job ran, leaving an empty
+    /// strip on a finished download. Only the part-set seeding touches the UI, so only that is
+    /// marshalled.</para>
     /// </summary>
     private void AttachDownload(DownloadService download)
     {
-        if (download == null || ReferenceEquals(download, _download) || Item?.PlanRun != null)
-            return;
-
-        if (_download != null)
+        lock (_attachGate)
         {
-            _download.ChunkDownloadProgressChanged -= OnChunkProgress;
-            _download.DownloadProgressChanged -= OnOverallProgress;
-        }
+            if (download == null || ReferenceEquals(download, _download) || Item?.PlanRun != null)
+                return;
 
-        _download = download;
+            if (_download != null)
+            {
+                _download.ChunkDownloadProgressChanged -= OnChunkProgress;
+                _download.DownloadProgressChanged -= OnOverallProgress;
+            }
+
+            _download = download;
+
+            // Per-chunk events drive live speed/fill; the overall event lets us reconcile the part set
+            // so connections the engine activates AFTER the dialog opened still get added.
+            _download.ChunkDownloadProgressChanged += OnChunkProgress;
+            _download.DownloadProgressChanged += OnOverallProgress;
+        }
 
         // Seed every connection that already exists (in chunk order, with each chunk's byte size)
         // so the segmented bar shows them immediately when the dialog opens mid-download.
-        ReconcileParts();
-
-        // Per-chunk events drive live speed/fill; the overall event lets us reconcile the part set
-        // so connections the engine activates AFTER the dialog opened still get added.
-        _download.ChunkDownloadProgressChanged += OnChunkProgress;
-        _download.DownloadProgressChanged += OnOverallProgress;
+        if (Dispatcher.UIThread.CheckAccess())
+            ReconcileParts();
+        else
+            Dispatcher.UIThread.Post(ReconcileParts);
     }
 
     public ICommand UseGlobalLimitCommand { get; }
@@ -309,9 +322,9 @@ public class DownloadDetailsViewModel : ViewModelBase
         // The engine handle is created after the dialog may have opened — attach as soon as it's set.
         if (e.PropertyName == nameof(DownloadItemViewModel.Download))
         {
+            AttachDownload(Item?.Download);
             Dispatcher.UIThread.Post(() =>
             {
-                AttachDownload(Item?.Download);
                 this.RaisePropertyChanged(nameof(HasConfig));
                 this.RaisePropertyChanged(nameof(Connections));
             });
@@ -693,10 +706,13 @@ public class DownloadDetailsViewModel : ViewModelBase
     public void Cleanup()
     {
         _planTimer?.Stop();
-        if (_download != null)
+        lock (_attachGate)
         {
-            _download.ChunkDownloadProgressChanged -= OnChunkProgress;
-            _download.DownloadProgressChanged -= OnOverallProgress;
+            if (_download != null)
+            {
+                _download.ChunkDownloadProgressChanged -= OnChunkProgress;
+                _download.DownloadProgressChanged -= OnOverallProgress;
+            }
         }
         if (Item != null)
             ((INotifyPropertyChanged)Item).PropertyChanged -= OnItemPropertyChanged;
