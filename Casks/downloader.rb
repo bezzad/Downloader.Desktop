@@ -2,14 +2,14 @@
 # Before each release, update `version` and the two `sha256` values (shasum -a 256 <archive>).
 # The release archive contains a proper "Downloader.app" bundle (Spotlight-visible, launches detached).
 cask "downloader" do
-  version "2.22.0"
+  version "2.22.1"
 
   on_arm do
-    sha256 "5da086c8f60c49b6edda98f03f8d3033fc2cb0768df7fcec83367448bc4e2315"
+    sha256 "e4a7313a5c15ece29e7885f7c020c7dc8be6bc538e27ca74953ac5a2e75958d8"
     url "https://github.com/bezzad/Downloader.Desktop/releases/download/v#{version}/Downloader-osx-arm64.tar.gz"
   end
   on_intel do
-    sha256 "f0e8415744808d756f81dd265af34f04e7e61638dc12c2e997aca008bda9fde2"
+    sha256 "4a8c5336d413e95fb6bd4cbb877e84b5201fa2cbcebe49c511d6dbc6b295a8e0"
     url "https://github.com/bezzad/Downloader.Desktop/releases/download/v#{version}/Downloader-osx-x64.tar.gz"
   end
 
