@@ -41,6 +41,18 @@ public class AppTests
     }
 
     [AvaloniaFact(Timeout = TestTimeouts.DefaultMs)]
+    public void About_shows_the_release_date_stamped_at_build()
+    {
+        Localizer.Instance.Load("en");
+        Assert.True(System.DateTime.TryParseExact(AboutViewModel.BuildDate, "yyyy-MM-dd",
+            System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _));
+
+        var text = new AboutViewModel().ReleaseDateText;
+        Assert.Contains(AboutViewModel.BuildDate, text);
+        Assert.DoesNotContain("About_ReleaseDate", text);   // a real string, not the missing-key fallback
+    }
+
+    [AvaloniaFact(Timeout = TestTimeouts.DefaultMs)]
     public void Manager_add_and_remove_updates_stats()
     {
         var manager = new DownloadManager();
