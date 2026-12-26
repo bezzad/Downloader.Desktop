@@ -117,7 +117,7 @@ test("with the plugin installed, the page itself is listed as a downloadable ite
     await expect(popup.locator("#list li .size-line")).toContainText("Video sites");
     await expect(popup.locator("#empty")).toBeHidden();
   } finally {
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });
 
@@ -154,7 +154,7 @@ test("the page row offers the app's qualities, and the pick is what gets sent", 
     expect(adds[0].variantId).toBe("audio");
     expect(adds[0].url).toContain("youtube.com/watch");
   } finally {
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });
 
@@ -176,7 +176,7 @@ test("without the plugin, the message names the plugin and never says to sign in
     expect(text).not.toMatch(/sign in|signed in/i);
     await expect(popup.locator("#empty button")).toHaveCount(0);
   } finally {
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });
 
@@ -203,7 +203,7 @@ test("a failed quality lookup says why on the row instead of silently offering n
     await expect(popup.locator("#list li button.row-action")).toHaveAttribute("title", "Download");
     await expect(popup.locator("#list li .qband")).toHaveCount(0);
   } finally {
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });
 
@@ -231,8 +231,7 @@ test("slow quality lookups left behind by earlier popups never stop the next pop
       await page.close();
     }
   } finally {
-    app.server.closeAllConnections?.();
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });
 
@@ -250,7 +249,7 @@ test("a can-handle question that got no answer once is asked again, and the page
     await expect(popup.locator("#empty")).toBeHidden();
     expect(stats.canHandle).toBe(2);
   } finally {
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });
 
@@ -276,6 +275,6 @@ test("an app that fails to answer is never reported as a missing plugin", async 
     await expect(popup.locator("#empty")).toHaveClass(/unknown/);
     await expect(popup.locator("#empty")).not.toHaveClass(/unsupported/);
   } finally {
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });

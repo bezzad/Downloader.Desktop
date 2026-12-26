@@ -144,7 +144,7 @@ test("choosing a quality sends the MASTER plus that quality's id, not the rendit
     expect(decodeURIComponent(sent)).not.toContain("high/index.m3u8");
     expect(sent).toContain("variantId=1200000"); // the 640x480 variant's BANDWIDTH
   } finally {
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });
 
@@ -238,6 +238,6 @@ test("Download all sends only the files the size filter shows", async ({ context
     expect(app.adds).toHaveLength(1);
     expect(decodeURIComponent(app.adds[0].url + JSON.stringify(app.adds[0].body))).toContain("alpha_360p.mp4");
   } finally {
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });

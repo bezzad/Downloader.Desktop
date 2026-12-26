@@ -342,7 +342,7 @@ Windows binaries are **not Authenticode-signed** — see issue #4 (antivirus beh
 wait for assets → notes → Homebrew tap + mirror → winget mirror + PR). The playbook lives in
 `.claude/skills/release/SKILL.md`; release notes are mandatory and must be grouped Markdown.
 
-CI: `.github/workflows/dotnet-desktop.yml` (build + test), `release.yml`,
+CI: `.github/workflows/dotnet-desktop.yml` (build + test), `extension-tests.yml` (extension unit + Playwright), `release.yml`,
 `snap.yml`. Coverage config in `codecov.yml`.
 
 ---
