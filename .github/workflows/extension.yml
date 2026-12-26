@@ -64,7 +64,8 @@ jobs:
       # The version bump is manual (bump BOTH manifests). This guard catches the mistake that
       # silently strands users on an old build: extension CODE has changed since the manifest version
       # was last bumped, and that version is already published on AMO → fail with instructions.
-      # Doc-only edits (*.md) stay green. It runs on a manual dispatch too, so the guard itself can be
+      # Doc-only edits (*.md) and the e2e suite (never packaged) stay green.
+      # It runs on a manual dispatch too, so the guard itself can be
       # exercised on demand against any ref — a check that had been silently wrong for three releases
       # should not be unverifiable until the next one.
       #
@@ -94,7 +95,7 @@ jobs:
             exit 0
           fi
           echo "Version $VER was set in $(git log --oneline -1 "$base")"
-          changed=$(git diff --name-only "$base" "$GITHUB_SHA" -- src/browser-extension | grep -v '\.md$' || true)
+          changed=$(git diff --name-only "$base" "$GITHUB_SHA" -- src/browser-extension | grep -vE '\.md$|/e2e/' || true)
           if [ -n "$changed" ]; then
             echo "Extension code changed after the last version bump:"; echo "$changed" | sed 's/^/  /'
             echo "::error::src/browser-extension code changed but manifest version $VER is already published on AMO — bump \"version\" in BOTH manifest.json and manifest.firefox.json so the change actually ships."

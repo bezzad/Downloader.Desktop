@@ -181,7 +181,7 @@ test.describe("download interception", () => {
   let app;
 
   test.afterEach(async () => {
-    if (app?.server) await new Promise(r => app.server.close(r));
+    if (app?.server) await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
     app = null;
   });
 

@@ -77,6 +77,6 @@ test("the message is gone once the app answers again", async ({ context, extensi
     await expect(popup.locator("#status")).toHaveClass(/on/);
     await expect(popup.locator("#appMissing")).toBeHidden();
   } finally {
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });
