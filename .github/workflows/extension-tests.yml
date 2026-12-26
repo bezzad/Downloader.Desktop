@@ -1,0 +1,38 @@
+# Tests the browser extension: the unit tests, and the Playwright suite in a real Chromium.
+# Publishing to Mozilla AMO is a separate workflow (extension.yml).
+name: Extension Tests
+
+on:
+  push:
+    branches: [ develop, main ]
+  pull_request:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Unit tests
+        run: node --test src/browser-extension/common.test.js
+
+      - name: Install Playwright and Chromium
+        working-directory: src/browser-extension/e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # The extension needs a headed browser, so the runner needs a virtual display.
+      - name: Browser tests
+        working-directory: src/browser-extension/e2e
+        run: xvfb-run --auto-servernum npm test
