@@ -55,7 +55,7 @@ public class DownloadRowStateTests
     public void Resume_is_offered_for_anything_paused_or_waiting(DownloadStatus status, bool expected) =>
         Assert.Equal(expected, Row(status).CanResume);
 
-    [Theory(Timeout = TestTimeouts.DefaultMs)]
+    [AvaloniaTheory(Timeout = TestTimeouts.DefaultMs)]
     [InlineData(DownloadStatus.Failed, true)]
     [InlineData(DownloadStatus.Completed, false)]
     [InlineData(DownloadStatus.Running, false)]
@@ -80,7 +80,7 @@ public class DownloadRowStateTests
     public void Completed_is_reported_for_finished_downloads_only(DownloadStatus status, bool expected) =>
         Assert.Equal(expected, Row(status).IsCompleted);
 
-    [Theory(Timeout = TestTimeouts.DefaultMs)]
+    [AvaloniaTheory(Timeout = TestTimeouts.DefaultMs)]
     [InlineData(DownloadStatus.Running, false)]   // a running row shows live %, not a badge
     [InlineData(DownloadStatus.Paused, true)]
     [InlineData(DownloadStatus.Created, true)]
