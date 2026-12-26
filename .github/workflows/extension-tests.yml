@@ -36,3 +36,11 @@ jobs:
       - name: Browser tests
         working-directory: src/browser-extension/e2e
         run: xvfb-run --auto-servernum npm test
+
+      - name: Upload the failure details
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: extension-e2e-results
+          path: src/browser-extension/e2e/test-results
+          if-no-files-found: ignore

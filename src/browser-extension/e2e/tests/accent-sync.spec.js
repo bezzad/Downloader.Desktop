@@ -79,7 +79,7 @@ test("the popup takes the accent the app reports", async ({ context, extensionId
       getComputedStyle(document.documentElement).getPropertyValue("--accent-text").trim().toUpperCase());
     expect(text).toBe("#2F7DE1");
   } finally {
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });
 
@@ -98,6 +98,6 @@ test("an app that reports no accent leaves the stylesheet's own palette alone", 
     await popup.waitForTimeout(1500);
     expect(await accentOf(popup)).toBe("#16A4C2"); // popup.css's own default (the app's default accent)
   } finally {
-    await new Promise(r => app.server.close(r));
+    await new Promise(r => { app.server.close(r); app.server.closeAllConnections(); });
   }
 });
